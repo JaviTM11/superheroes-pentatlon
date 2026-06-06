@@ -1,0 +1,98 @@
+<!-- ============================================ -->
+<!-- heroes-list.component.html                  -->
+<!-- Plantilla del listado de superhéroes         -->
+<!-- ============================================ -->
+
+<!-- Mensaje de error (solo se muestra si hay algún error) -->
+<!-- *ngIf es una directiva que muestra/oculta elementos según una condición -->
+<div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+    ⚠️ {{ error }}
+</div>
+
+<!-- Cabecera con título y botón de crear -->
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">🦸 Superhéroes</h1>
+        <p class="text-gray-500 mt-1">Gestiona los participantes del Pentatlón</p>
+    </div>
+
+    <!-- Botón para navegar al formulario de creación -->
+    <!-- (click) es un event binding: ejecuta goToCreate() al hacer clic -->
+    <button (click)="goToCreate()"
+        class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-lg transition-colors flex items-center gap-2">
+        ➕ Nuevo Héroe
+    </button>
+</div>
+
+<!-- Spinner de carga (visible mientras loading sea true) -->
+<div *ngIf="loading" class="flex justify-center items-center py-20">
+    <div class="animate-spin rounded-full h-12 w-12 border-4 border-indigo-600 border-t-transparent"></div>
+</div>
+
+<!-- Mensaje cuando no hay héroes -->
+<div *ngIf="!loading && heroes.length === 0 && !error" class="text-center py-20 text-gray-400">
+    <div class="text-6xl mb-4">🦸</div>
+    <p class="text-xl">No hay superhéroes todavía</p>
+    <p class="mt-2">¡Crea el primero!</p>
+</div>
+
+<!-- Grid de tarjetas de héroes -->
+<!-- *ngFor itera sobre el array heroes y crea una tarjeta por cada uno -->
+<div *ngIf="!loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+    <div *ngFor="let hero of heroes"
+        class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow">
+
+        <!-- Imagen del héroe -->
+        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 p-4 flex justify-center">
+            <img [src]="hero.image" [alt]="hero.name" class="w-24 h-24 rounded-full border-4 border-white object-cover"
+                onerror="this.src='https://placehold.co/128x128?text=Hero'" />
+        </div>
+
+        <!-- Información del héroe -->
+        <div class="p-4">
+            <h2 class="text-lg font-bold text-gray-800 text-center mb-3">{{ hero.name }}</h2>
+
+            <!-- Atributos del héroe -->
+            <div class="space-y-1 text-sm">
+
+                <!-- *ngFor sobre los atributos para mostrarlos como barras -->
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">⚡ Agilidad</span>
+                    <span class="font-semibold text-indigo-600">{{ hero.attributes.agility }}/10</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">💪 Fuerza</span>
+                    <span class="font-semibold text-indigo-600">{{ hero.attributes.strength }}/10</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">⚖️ Peso</span>
+                    <span class="font-semibold text-indigo-600">{{ hero.attributes.weight }}/10</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">🛡️ Resistencia</span>
+                    <span class="font-semibold text-indigo-600">{{ hero.attributes.endurance }}/10</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">✨ Carisma</span>
+                    <span class="font-semibold text-indigo-600">{{ hero.attributes.charisma }}/10</span>
+                </div>
+
+            </div>
+
+            <!-- Botones de editar y eliminar -->
+            <div class="flex gap-2 mt-4">
+                <button (click)="goToEdit(hero.id)"
+                    class="flex-1 bg-amber-400 hover:bg-amber-500 text-white font-semibold py-1.5 rounded-lg transition-colors text-sm">
+                    ✏️ Editar
+                </button>
+                <button (click)="deleteHero(hero.id, hero.name)"
+                    class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-1.5 rounded-lg transition-colors text-sm">
+                    🗑️ Borrar
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+</div>

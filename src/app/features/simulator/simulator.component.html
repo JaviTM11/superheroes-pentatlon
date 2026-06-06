@@ -1,0 +1,137 @@
+<!-- ============================================ -->
+<!-- simulator.component.html                    -->
+<!-- Simulador del Pentatlón de Superhéroes       -->
+<!-- ============================================ -->
+
+<!-- Spinner de carga -->
+<div *ngIf="loading" class="flex justify-center items-center py-20">
+    <div class="animate-spin rounded-full h-12 w-12 border-4 border-indigo-600 border-t-transparent"></div>
+</div>
+
+<!-- Error -->
+<div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+    ⚠️ {{ error }}
+</div>
+
+<div *ngIf="!loading">
+
+    <!-- Cabecera -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">⚡ Simulador de Pentatlón</h1>
+        <p class="text-gray-500 mt-1">Selecciona 3 superhéroes y descubre quién gana</p>
+    </div>
+
+    <!-- Selección de héroes -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+
+        <!-- Un slot por cada uno de los 3 participantes -->
+        <div *ngFor="let slot of [0,1,2]" class="bg-white rounded-xl shadow-md p-4">
+
+            <h3 class="font-semibold text-gray-700 mb-3 text-center">
+                Participante {{ slot + 1 }}
+            </h3>
+
+            <!-- Select para elegir el héroe -->
+            <!-- (change) captura el cambio de selección -->
+            <select (change)="selectHero(slot, $any($event.target).value)"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-3">
+                <option value="">-- Seleccionar héroe --</option>
+                <option *ngFor="let hero of allHeroes" [value]="hero.id">
+                    {{ hero.name }}
+                </option>
+            </select>
+
+            <!-- Preview del héroe seleccionado -->
+            <div *ngIf="selectedHeroes[slot]" class="text-center">
+                <img [src]="selectedHeroes[slot]!.image || 'https://placehold.co/128x128?text=Hero'"
+                    [alt]="selectedHeroes[slot]!.name"
+                    class="w-20 h-20 rounded-full mx-auto object-cover border-4 border-indigo-200 mb-2" />
+                <p class="font-semibold text-gray-800">{{ selectedHeroes[slot]!.name }}</p>
+                <div class="text-xs text-gray-500 mt-1 space-y-0.5">
+                    <p>⚡ Agi: {{ selectedHeroes[slot]!.attributes.agility }} |
+                        💪 Fue: {{ selectedHeroes[slot]!.attributes.strength }}</p>
+                    <p>⚖️ Pes: {{ selectedHeroes[slot]!.attributes.weight }} |
+                        🛡️ Res: {{ selectedHeroes[slot]!.attributes.endurance }}</p>
+                    <p>✨ Car: {{ selectedHeroes[slot]!.attributes.charisma }}</p>
+                </div>
+            </div>
+
+            <!-- Mensaje si no hay héroe seleccionado -->
+            <div *ngIf="!selectedHeroes[slot]" class="text-center py-4 text-gray-300">
+                <div class="text-4xl">🦸</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Botón calcular -->
+    <div class="flex justify-center mb-10">
+        <button (click)="calculate()" [disabled]="!canCalculate()"
+            class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold px-10 py-3 rounded-xl text-lg transition-colors">
+            ⚡ ¡Calcular Pentatlón!
+        </button>
+    </div>
+
+    <!-- Resultados -->
+    <div *ngIf="calculated">
+
+        <!-- Podio -->
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">🏆 Clasificación Final</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+            <div *ngFor="let score of finalScores" class="bg-white rounded-xl shadow-md p-6 text-center border-2"
+                [class.border-yellow-400]="score.medal === '🥇'" [class.border-gray-400]="score.medal === '🥈'"
+                [class.border-amber-600]="score.medal === '🥉'">
+
+                <div class="text-5xl mb-2">{{ score.medal }}</div>
+                <img [src]="score.hero.image || 'https://placehold.co/128x128?text=Hero'" [alt]="score.hero.name"
+                    class="w-20 h-20 rounded-full mx-auto object-cover border-4 border-indigo-200 mb-3" />
+                <h3 class="text-xl font-bold text-gray-800">{{ score.hero.name }}</h3>
+                <p class="text-3xl font-bold text-indigo-600 mt-2">{{ score.totalPoints }} pts</p>
+
+            </div>
+        </div>
+
+        <!-- Tabla detallada de puntos por prueba -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <h3 class="text-lg font-bold text-gray-800 p-4 border-b">📊 Detalle por Prueba</h3>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="text-left px-4 py-3 text-gray-600">Prueba</th>
+                            <!-- Cabecera con el nombre de cada héroe -->
+                            <th *ngFor="let score of finalScores" class="text-center px-4 py-3 text-gray-600">
+                                {{ score.medal }} {{ score.hero.name }}
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Una fila por cada prueba -->
+                        <tr *ngFor="let trial of trialNames; let i = index" class="border-t hover:bg-gray-50">
+                            <td class="px-4 py-3 font-medium text-gray-700">{{ trial }}</td>
+                            <!-- Puntos de cada héroe en esta prueba -->
+                            <td *ngFor="let score of finalScores" class="text-center px-4 py-3 font-semibold"
+                                [class.text-yellow-500]="score.trialPoints[i] === 5"
+                                [class.text-gray-500]="score.trialPoints[i] === 3"
+                                [class.text-amber-700]="score.trialPoints[i] === 1">
+                                {{ score.trialPoints[i] }} pts
+                            </td>
+                        </tr>
+                        <!-- Fila de totales -->
+                        <tr class="border-t bg-gray-50 font-bold">
+                            <td class="px-4 py-3 text-gray-800">TOTAL</td>
+                            <td *ngFor="let score of finalScores"
+                                class="text-center px-4 py-3 text-indigo-600 text-base">
+                                {{ score.totalPoints }} pts
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
